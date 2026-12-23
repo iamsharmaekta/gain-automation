@@ -1,4 +1,8 @@
+const path = require('path');
 const { defineConfig, devices } = require('../autox/node_modules/@playwright/test');
+
+const testResultsDir = path.join(__dirname, 'test-results');
+const htmlReportDir = path.join(__dirname, 'playwright-report');
 
 module.exports = defineConfig({
   testDir: __dirname,
@@ -6,7 +10,12 @@ module.exports = defineConfig({
   expect: { timeout: 10_000 },
   fullyParallel: true,
   retries: 0,
-  reporter: [['list']],
+  outputDir: testResultsDir,
+  reporter: [
+    ['list'],
+    ['junit', { outputFile: path.join(testResultsDir, 'junit.xml') }],
+    ['html', { outputFolder: htmlReportDir, open: 'never' }],
+  ],
   use: {
     baseURL: 'https://jitendersharma.dev',
     trace: 'retain-on-failure',

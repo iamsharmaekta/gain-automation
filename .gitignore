@@ -1,0 +1,10 @@
+# Dependencies — Jenkins installs from package-lock.json
+node_modules/
+
+# Playwright reports, traces, and screenshots
+playwright-report/
+test-results/
+blob-report/
+**/playwright-report/
+**/test-results/
+**/blob-report/
