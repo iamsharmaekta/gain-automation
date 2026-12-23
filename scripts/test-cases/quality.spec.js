@@ -13,7 +13,7 @@ test('TS-REQ-P-002-01 Core pages load without breaking JavaScript errors', async
   for (const path of ['/', '/insights', '/about', '/advisory', '/search', '/frameworks']) {
     await gotoPath(page, path);
   }
-  await page.getByRole('button', { name: /theme|dark|light|switch/i }).first().click();
+  await page.getByRole('button', { name: /switch between dark and light mode/i }).first().click();
   expect(errors, errors.join('\n')).toEqual([]);
 });
 

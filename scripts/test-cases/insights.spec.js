@@ -1,13 +1,18 @@
-const { test, expect, BASE_URL, SAMPLE_ARTICLE, gotoPath, collectInternalLinks } = require('./helpers');
+const { test, expect, BASE_URL, SAMPLE_ARTICLE, gotoPath, collectInternalLinks, siteFooter } = require('./helpers');
 
 test('TS-REQ-I-001-01 Insights listing shows newest articles first', async ({ page, request }) => {
   const response = await request.get(`${BASE_URL}/insights`);
   expect(response.status()).toBe(200);
   await gotoPath(page, '/insights');
   await expect(page).toHaveTitle('Insights | Jitender Sharma');
-  await expect(page.locator('article, .pagination-nav, main')).toBeVisible();
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.getByRole('article').first()).toBeVisible();
   const dates = await page.locator('time').allTextContents();
   expect(dates.length).toBeGreaterThan(0);
+  const parsed = dates.map((value) => Date.parse(value)).filter((value) => !Number.isNaN(value));
+  for (let i = 1; i < parsed.length; i += 1) {
+    expect(parsed[i - 1]).toBeGreaterThanOrEqual(parsed[i]);
+  }
 });
 
 test('TS-REQ-I-002-01 Insights pagination pages load without skipped or duplicate articles', async ({ page, request }) => {
@@ -35,10 +40,11 @@ test('TS-REQ-I-003-01 Sample article page shows required content', async ({ page
   await expect(page).toHaveTitle(/\| Jitender Sharma$/);
   const heading = page.getByRole('heading', { level: 1 });
   await expect(heading).toBeVisible();
-  await expect(page.locator('time, body')).toContainText(/20\d{2}|min/i);
+  await expect(page.locator('time').first()).toBeVisible();
+  await expect(page.locator('body')).toContainText(/min/i);
   await expect(page.getByText('Jitender Sharma').first()).toBeVisible();
-  await expect(page.locator('article, main')).toBeVisible();
-  await expect(page.locator('footer')).toBeVisible();
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(siteFooter(page)).toBeVisible();
 });
 
 test('TS-REQ-I-004-01 Article reading time is a positive minute count', async ({ page }) => {

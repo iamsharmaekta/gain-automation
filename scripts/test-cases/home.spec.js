@@ -10,11 +10,11 @@ test('TS-REQ-H-001-01 Homepage title and hero match the requirement', async ({ p
 
 test('TS-REQ-H-002-01 Hero describes modernization, governed AI, and G.A.I.N', async ({ page }) => {
   await gotoPath(page, '/');
-  const hero = page.locator('main');
-  await expect(hero).toContainText(/enterprise platform modernization/i);
+  const hero = page.getByRole('banner');
+  await expect(hero).toContainText(/modernize platforms|enterprise platform modernization/i);
   await expect(hero).toContainText(/governed AI/i);
-  await expect(hero).toContainText(/G\.A\.I\.N/);
-  await expect(hero).toContainText(/Governed AI-Native Systems/i);
+  await expect(page.locator('body')).toContainText(/G\.A\.I\.N/);
+  await expect(page.locator('body')).toContainText(/Governed AI-Native Systems/i);
 });
 
 test('TS-REQ-H-003-01 Homepage primary CTAs open the matching pages', async ({ page }) => {

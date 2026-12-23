@@ -1,4 +1,4 @@
-const { test, expect, BASE_URL, gotoPath } = require('./helpers');
+const { test, expect, BASE_URL, SEARCH_SHORTCUT, gotoPath } = require('./helpers');
 
 async function openSearch(page) {
   const search = page.getByRole('button', { name: /search/i }).or(page.getByLabel(/search/i)).first();
@@ -9,7 +9,7 @@ test('TS-REQ-S-001-01 Desktop search control is labelled and advertises the shor
   await page.setViewportSize({ width: 1440, height: 900 });
   await gotoPath(page, '/');
   await expect(page.getByLabel(/search/i).or(page.getByRole('button', { name: /search/i })).first()).toBeVisible();
-  await expect(page.locator('body')).toContainText(/⌘K|Command\+K|Ctrl\+K|Control\+K|⌘ K/i);
+  await expect(page.locator('body')).toContainText(SEARCH_SHORTCUT);
 });
 
 test('TS-REQ-S-002-01 Known search terms return matching results that open', async ({ page }) => {

@@ -7,6 +7,7 @@ pipeline {
 
   environment {
     CI = 'true'
+    PLAYWRIGHT_WORKERS = '6'
   }
 
   stages {
@@ -21,6 +22,8 @@ pipeline {
         sh '''
           node -v
           npm -v
+          nproc
+          echo "PLAYWRIGHT_WORKERS=${PLAYWRIGHT_WORKERS}"
         '''
       }
     }
@@ -33,10 +36,10 @@ pipeline {
       }
     }
 
-    stage('npx playwright install --with-deps chromium') {
+    stage('npx playwright install --with-deps chromium firefox webkit') {
       steps {
         dir('scripts/autox') {
-          sh 'npx playwright install --with-deps chromium'
+          sh 'npx playwright install --with-deps chromium firefox webkit'
         }
       }
     }
@@ -47,7 +50,7 @@ pipeline {
           catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
             sh '''
               rm -rf ../test-cases/allure-results
-              npx playwright test --config=../test-cases/playwright.config.js
+              npx playwright test --config=../test-cases/playwright.config.js --workers="${PLAYWRIGHT_WORKERS}"
             '''
           }
         }

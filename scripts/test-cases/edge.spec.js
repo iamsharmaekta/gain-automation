@@ -1,17 +1,17 @@
-const { test, expect, BASE_URL, gotoPath } = require('./helpers');
+const { test, expect, BASE_URL, NOT_FOUND_TEXT, gotoPath, themeToggle, communityLink } = require('./helpers');
 
 test('TS-REQ-Z-001-01 Invalid insight slug shows the 404 page', async ({ page, request }) => {
   const path = '/insights/this-insight-should-not-exist-404';
   expect((await request.get(`${BASE_URL}${path}`)).status()).toBe(404);
   await gotoPath(page, path);
-  await expect(page.locator('body')).toContainText(/not found|could not be found/i);
+  await expect(page.locator('body')).toContainText(NOT_FOUND_TEXT);
 });
 
 test('TS-REQ-Z-002-01 Invalid tag slug shows the 404 page', async ({ page, request }) => {
   const path = '/insights/tags/this-tag-should-not-exist-404';
   expect((await request.get(`${BASE_URL}${path}`)).status()).toBe(404);
   await gotoPath(page, path);
-  await expect(page.locator('body')).toContainText(/not found|could not be found/i);
+  await expect(page.locator('body')).toContainText(NOT_FOUND_TEXT);
 });
 
 test('TS-REQ-Z-003-01 Insights page beyond the last page is handled safely', async ({ page, request }) => {
@@ -62,7 +62,7 @@ test('TS-REQ-Z-008-01 Search with special characters does not crash', async ({ p
 test('TS-REQ-Z-009-01 Theme selection survives navigation', async ({ page }) => {
   await gotoPath(page, '/');
   const html = page.locator('html');
-  const toggle = page.getByRole('button', { name: /theme|dark|light|switch/i }).first();
+  const toggle = themeToggle(page).first();
   if ((await html.getAttribute('data-theme')) !== 'dark') {
     await toggle.click();
   }
@@ -76,7 +76,7 @@ test('TS-REQ-Z-010-01 Community links leave the original tab in place', async ({
   await gotoPath(page, '/');
   const [popup] = await Promise.all([
     context.waitForEvent('page'),
-    page.locator('footer').getByRole('link', { name: 'LinkedIn', exact: true }).click(),
+    communityLink(page, 'LinkedIn').click(),
   ]);
   await expect(page).toHaveURL(/jitendersharma\.dev/);
   await popup.close();

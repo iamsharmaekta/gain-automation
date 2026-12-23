@@ -1,4 +1,4 @@
-const { test, expect, BASE_URL, gotoPath } = require('./helpers');
+const { test, expect, BASE_URL, gotoPath, siteNav, siteFooter, themeToggle } = require('./helpers');
 
 const GAIN_CHILDREN = [
   '/frameworks/gain-aiom',
@@ -38,11 +38,13 @@ test('TS-REQ-F-002-01 G.A.I.N child pages load with unique H1 and in-section nav
 
 test('TS-REQ-F-003-01 In-page heading links scroll to the section', async ({ page }) => {
   await gotoPath(page, '/frameworks/gain-aiom');
-  const toc = page.locator('a[href^="#"]').first();
-  await expect(toc).toBeVisible();
+  const toc = page.getByRole('link', { name: /Direct link to/i }).first();
+  await expect(toc).toBeAttached();
   const href = await toc.getAttribute('href');
-  await toc.click();
+  await toc.click({ force: true });
   await expect(page).toHaveURL(new RegExp(`${href}$`));
+  const targetId = href.replace('#', '');
+  await expect(page.locator(`#${targetId}`)).toBeVisible();
 });
 
 test('TS-REQ-F-004-01 Blueprints overview lists capability blueprints', async ({ page, request }) => {
@@ -98,10 +100,10 @@ test('TS-REQ-F-009-01 Handbook cross-links among Framework, Blueprints, Playbook
 
 test('TS-REQ-F-010-01 Handbook pages keep docs chrome and sidebar state', async ({ page }) => {
   await gotoPath(page, '/frameworks/gain-aiom');
-  await expect(page.locator('header')).toBeVisible();
+  await expect(siteNav(page)).toBeVisible();
   await expect(page.getByRole('button', { name: /search/i }).or(page.getByLabel(/search/i)).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /theme|dark|light|switch/i }).first()).toBeVisible();
-  await expect(page.locator('footer')).toBeVisible();
+  await expect(themeToggle(page).first()).toBeVisible();
+  await expect(siteFooter(page)).toBeVisible();
   const sidebarLink = page.locator('nav a[href*="/frameworks/"], aside a[href*="/frameworks/"]').nth(1);
   await sidebarLink.click();
   await expect(page).toHaveURL(/\/frameworks\//);

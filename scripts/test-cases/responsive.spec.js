@@ -29,7 +29,7 @@ test('TS-REQ-R-002-01 Mobile layout reflows and keeps CTAs tappable', async ({ p
 test('TS-REQ-R-003-01 Tablet layout keeps navigation and cards usable', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await gotoPath(page, '/');
-  await expect(page.locator('header')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 

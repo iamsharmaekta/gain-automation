@@ -37,7 +37,12 @@ test('TS-REQ-E-004-01 Major pages have unique titles', async ({ page }) => {
     titles.push(await page.title());
   }
   expect(new Set(titles).size).toBe(titles.length);
-  for (const title of titles.slice(1)) {
+  for (const [index, title] of titles.slice(1).entries()) {
+    const path = paths[index + 1];
+    if (path === '/search') {
+      expect(title).toMatch(/Search the documentation|\| Jitender Sharma$/);
+      continue;
+    }
     expect(title).toMatch(/\| Jitender Sharma$/);
   }
 });
