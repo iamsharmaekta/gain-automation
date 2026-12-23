@@ -46,7 +46,7 @@ Write this file exactly to the repository root as `Jenkinsfile`:
 
 ```groovy
 pipeline {
-  agent any
+  agent { label 'linux-playwright' }
 
   options {
     timestamps()
