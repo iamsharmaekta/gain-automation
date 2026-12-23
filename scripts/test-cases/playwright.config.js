@@ -3,6 +3,10 @@ const { defineConfig, devices } = require('../autox/node_modules/@playwright/tes
 
 const testResultsDir = path.join(__dirname, 'test-results');
 const htmlReportDir = path.join(__dirname, 'playwright-report');
+const allureResultsDir = path.join(__dirname, 'allure-results');
+const allurePlaywright = require.resolve('allure-playwright', {
+  paths: [path.join(__dirname, '../autox')],
+});
 
 module.exports = defineConfig({
   testDir: __dirname,
@@ -15,6 +19,7 @@ module.exports = defineConfig({
     ['list'],
     ['junit', { outputFile: path.join(testResultsDir, 'junit.xml') }],
     ['html', { outputFolder: htmlReportDir, open: 'never' }],
+    [allurePlaywright, { resultsDir: allureResultsDir }],
   ],
   use: {
     baseURL: 'https://jitendersharma.dev',

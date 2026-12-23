@@ -45,13 +45,16 @@ pipeline {
       steps {
         dir('scripts/autox') {
           catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-            sh 'npx playwright test --config=../test-cases/playwright.config.js'
+            sh '''
+              rm -rf ../test-cases/allure-results
+              npx playwright test --config=../test-cases/playwright.config.js
+            '''
           }
         }
       }
     }
 
-    stage('Publish JUnit, HTML report, and failure artifacts') {
+    stage('Publish JUnit, HTML report, Allure, and failure artifacts') {
       steps {
         junit testResults: 'scripts/test-cases/test-results/junit.xml', allowEmptyResults: false
         publishHTML(target: [
@@ -62,7 +65,8 @@ pipeline {
           reportFiles: 'index.html',
           reportName: 'Playwright HTML Report'
         ])
-        archiveArtifacts artifacts: 'scripts/test-cases/test-results/**', allowEmptyArchive: true
+        allure commandline: 'allure', includeProperties: false, jdk: '', results: [[path: 'scripts/test-cases/allure-results']]
+        archiveArtifacts artifacts: 'scripts/test-cases/test-results/**,scripts/test-cases/allure-results/**', allowEmptyArchive: true
       }
     }
   }
