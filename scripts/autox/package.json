@@ -1,0 +1,17 @@
+{
+  "name": "autox",
+  "version": "1.0.0",
+  "description": "Playwright 1.66.1 runtime for this project",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test --config=../test-cases/playwright.config.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@playwright/test": "1.66.1",
+    "playwright": "1.66.1"
+  }
+}

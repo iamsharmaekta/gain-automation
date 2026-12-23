@@ -1,0 +1,740 @@
+REQUIREMENT SPECIFICATION
+Website under test: https://jitendersharma.dev
+Document: requirement.text
+Date: 23 December 2026
+Purpose: Define testable requirements for functional, content, navigation, SEO, accessibility, responsive, and quality checks of the public website.
+
+================================================================================
+1. OBJECTIVE
+================================================================================
+
+Verify that https://jitendersharma.dev is available, navigable, accurate, and usable
+as the public site for Jitender Sharma: architect and engineering leader for
+enterprise platforms and governed AI.
+
+The site is a Docusaurus handbook covering:
+- Home / personal positioning
+- G.A.I.N framework
+- Blueprints, playbooks, enterprise architecture, and architecture notes
+- Insights (blog)
+- About and Advisory
+- Search, tags, archive, sitemap, and RSS
+
+Success means a visitor can discover the author, read published content, move
+between handbook sections, search, and contact for advisory work, on desktop and
+mobile, without broken navigation or missing core content.
+
+================================================================================
+2. SCOPE
+================================================================================
+
+In scope:
+- Public pages listed in https://jitendersharma.dev/sitemap.xml
+- Header, mobile navigation, footer, search, theme toggle
+- Home, About, Advisory, Insights, G.A.I.N, Blueprints, Playbooks,
+  Enterprise Architecture, Architecture, domain pages, tags, archive, sitemap
+- Deep links, 404 handling, canonical host, HTTPS, metadata, RSS
+- Responsive layout, keyboard access, and basic accessibility
+- External social and contact links
+
+Out of scope:
+- Editing or publishing content
+- Authenticated or admin flows (none are public)
+- Load/performance soak testing beyond basic page-load checks
+- Third-party sites after the user leaves jitendersharma.dev
+- Draft content that is not published on production
+
+================================================================================
+3. ASSUMPTIONS
+================================================================================
+
+1. Testing is against production: https://jitendersharma.dev
+2. Canonical host is the apex domain, not www.
+3. Content dates, titles, and counts may change as new insights are published.
+   Tests should assert structure and presence, and treat exact latest titles as
+   data that can be refreshed from /insights and /insights/rss.xml.
+4. The site has no login, checkout, or form submission. Advisory contact is
+   email and LinkedIn.
+5. Browsers in scope: latest Chrome, Safari, Firefox, and Edge.
+6. Viewports in scope: desktop 1440x900, tablet 768x1024, mobile 390x844.
+
+================================================================================
+4. SITE MAP AND PAGE INVENTORY
+================================================================================
+
+Primary navigation:
+- G.A.I.N                 /frameworks
+- Blueprints             /blueprints
+- Playbooks              /playbooks
+- Enterprise             /enterprise-architecture
+- Architecture           /architecture
+- Insights               /insights
+- Advisory               /advisory
+- About                  /about
+
+Home and supporting pages:
+- Home                   /
+- Search                 /search
+- Sitemap (HTML)         /sitemap
+- Sitemap (XML)          /sitemap.xml
+- Robots                 /robots.txt
+- Insights RSS           /insights/rss.xml
+- Tags                   /insights/tags
+- Archive                /insights/archive
+- Author                 /insights/authors/jitender-sharma
+
+About deep links (client-side tab routing):
+- /about
+- /about/background      -> /about?tab=background
+- /about/credentials
+- /about/career-highlights
+- /about/how-i-lead
+- /about/industries
+- /about/what-i-build
+- /about/why-this-exists
+
+Advisory deep links (client-side tab routing):
+- /advisory
+- /advisory/approach     -> /advisory?tab=approach (or equivalent tab)
+- /advisory/case-studies
+- /advisory/engagement
+- /advisory/contact      -> /advisory?tab=contact
+
+Domain pages:
+- /strategy-architecture
+- /platforms-engineering
+- /ai-intelligence
+- /governance-trust
+
+G.A.I.N pages:
+- /frameworks
+- /frameworks/gain-aiom
+- /frameworks/gain-governance
+- /frameworks/gain-llm
+- /frameworks/gain-rag
+- /frameworks/gain-agents
+- /frameworks/gain-mcp
+- /frameworks/gain-observability
+- /frameworks/gain-evaluation
+- /frameworks/gain-identity
+- /frameworks/gain-prompt
+
+As of 23 December 2026, sitemap.xml contains 366 URLs. Regression tests should
+fetch sitemap.xml and confirm every listed URL returns HTTP 200.
+
+================================================================================
+5. GLOBAL REQUIREMENTS
+================================================================================
+
+REQ-G-001  Availability
+The homepage https://jitendersharma.dev/ shall return HTTP 200 and render the
+site without a Docusaurus baseUrl error banner.
+
+REQ-G-002  Canonical host
+https://www.jitendersharma.dev/ shall redirect (HTTP 301) to
+https://jitendersharma.dev/.
+
+REQ-G-003  HTTPS
+https://jitendersharma.dev/ shall load over HTTPS with a valid certificate.
+Preferred: http://jitendersharma.dev/ shall redirect to HTTPS.
+Observed on 23 December 2026: HTTP currently returns 200 without redirect.
+Record this as a finding if the expected bar is HTTPS-only.
+
+REQ-G-004  Language and viewport
+Every HTML page shall declare lang="en" and a mobile viewport meta tag.
+
+REQ-G-005  Shared chrome
+Every public HTML page shall show:
+- Skip to main content
+- Header with logo linking to /
+- Search control
+- Theme toggle
+- Footer with G.A.I.N, Explore, Community, and More links
+- Copyright text: Copyright © 2026 Jitender Sharma.
+
+REQ-G-006  Header navigation
+On desktop, the header shall expose:
+G.A.I.N, Blueprints, Playbooks, Enterprise, Architecture, Insights, Advisory, About.
+Each item shall open the matching section page.
+
+REQ-G-007  Mobile navigation
+On a narrow viewport, a "Toggle navigation bar" control shall open a menu with
+the same primary items. Close shall dismiss the menu. Theme toggle shall remain
+available in the open menu.
+
+REQ-G-008  Logo
+The header logo shall link to the homepage and have accessible name/alt text
+"Jitender Sharma". Brand text "G.A.I.N SYSTEMS" shall be visible.
+
+REQ-G-009  Theme
+The theme toggle shall switch light and dark modes. The selected mode shall
+persist across page reloads via local storage. Default when unset is light,
+unless the product later changes the default.
+
+REQ-G-010  Footer links
+Footer shall include:
+G.A.I.N: AIOM, LLM, RAG, Agents, MCP, Observability, Evaluation, Identity
+Explore: Blueprints, Playbooks, Enterprise, Architecture, Insights
+Community: LinkedIn, GitHub, X (open in a new tab)
+More: About, Advisory, Sitemap, Tags
+
+REQ-G-011  External community URLs
+- LinkedIn: https://linkedin.com/in/iamsharmajitender
+- GitHub:   https://github.com/iamsharmajitender
+- X:        https://x.com/msharmajitender
+External links shall use target=_blank and rel containing noopener.
+
+REQ-G-012  Favicon
+The page shall reference /img/favicon.ico, and that file shall return HTTP 200.
+
+REQ-G-013  Trailing slash
+Canonical section URLs without a trailing slash shall return 200.
+Observed on 23 December 2026: /insights returns 200 and /insights/ returns 404.
+Tests shall cover both forms and record unexpected 404s.
+
+REQ-G-014  Unknown URL
+A missing path such as /this-page-should-not-exist-404 shall return HTTP 404
+and render the branded not-found page.
+
+REQ-G-015  No broken internal links
+Internal links on home, primary nav, footer, sitemap HTML, and a sample of
+article pages shall resolve to HTTP 200 pages, not 404.
+
+================================================================================
+6. HOME PAGE REQUIREMENTS
+================================================================================
+
+REQ-H-001  Title and hero
+Homepage title shall be "Jitender Sharma".
+H1 shall be: "Architect and engineering leader for enterprise platforms and AI."
+
+REQ-H-002  Positioning copy
+The hero shall describe enterprise platform modernization and governed AI, and
+shall name G.A.I.N (Governed AI-Native Systems).
+
+REQ-H-003  Primary CTAs
+The homepage shall provide working links:
+- Advisory -> /advisory
+- About me -> /about
+- Explore the G.A.I.N Framework -> /frameworks
+
+REQ-H-004  Profile
+The homepage shall show the author name Jitender Sharma, a profile image, and
+the role line identifying Enterprise Architect at NAB.
+
+REQ-H-005  Signature Framework
+The homepage shall present the G.A.I.N framework with four pillars:
+- Grounded: Truth, context, knowledge alignment
+- Adaptive: Learning, feedback, continuous evolution
+- Intelligent: Reasoning, agents, decision systems
+- Native: Scalable, modular, future-ready design
+
+REQ-H-006  Core Domains
+The homepage shall present four domain cards, each linking to its domain page:
+- Strategy & Architecture -> /strategy-architecture
+- Platforms & Engineering -> /platforms-engineering
+- AI & Intelligence -> /ai-intelligence
+- Governance & Trust -> /governance-trust
+
+REQ-H-007  Latest Insights
+The homepage shall show a Latest Insights section with article cards.
+Each card shall show title, summary, date, and reading time, and shall open
+the matching insight article.
+
+REQ-H-008  Latest Insights filters
+Filter tabs shall include at least:
+All, System Design, Under the Hood, Deep Dive, Quantum Cryptography, Architecture.
+Selecting a tab shall change the visible cards. "All" is selected by default.
+
+REQ-H-009  View all insights
+"View all insights" shall open /insights.
+
+REQ-H-010  Recency consistency
+The Latest Insights list on the homepage shall match the newest published
+insights shown on /insights and in /insights/rss.xml, unless a documented
+editorial rule says otherwise.
+Observed on 23 December 2026: /insights and RSS lead with post-quantum articles
+dated 20 December 2026, while the homepage Latest Insights list starts with
+"The AI Governance Lifecycle..." dated 1 December 2026. Treat this as a
+content-consistency check.
+
+REQ-H-011  Metadata
+Homepage canonical URL shall be https://jitendersharma.dev/.
+Meta description shall be present.
+Open Graph image shall be https://jitendersharma.dev/img/jitender-sharma-social.png.
+
+================================================================================
+7. SEARCH REQUIREMENTS
+================================================================================
+
+REQ-S-001  Search control
+The header search field shall be labelled "Search" and visible on desktop.
+The UI shall advertise the keyboard shortcut Command+K / Control+K.
+
+REQ-S-002  Query results
+Entering a known term such as "RAG", "G.A.I.N", or "post-quantum" shall return
+matching handbook or insight results. Selecting a result shall open that page.
+
+REQ-S-003  Empty and nonsense queries
+An empty query shall not navigate to a broken page.
+A nonsense query such as "zzzxxyyqq" shall show an empty-results state, not an
+application error.
+
+REQ-S-004  Clear search
+When a query is present, a clear control shall empty the field.
+
+REQ-S-005  Search page
+/search shall return HTTP 200 and present a search experience titled
+"Search the documentation".
+/search?q=RAG shall load and allow the query to be executed.
+
+REQ-S-006  Keyboard
+Search shall be usable with keyboard only: focus, type, move through results,
+open a result, and dismiss.
+
+================================================================================
+8. INSIGHTS REQUIREMENTS
+================================================================================
+
+REQ-I-001  Listing
+/insights shall return HTTP 200, title "Insights | Jitender Sharma", and list
+published articles newest first. Each item shall show title, summary, and date.
+
+REQ-I-002  Pagination
+Insights listing shall paginate. /insights/page/2 through /insights/page/11
+shall return HTTP 200 while those pages exist. Pagination shall not skip or
+duplicate articles across adjacent pages.
+
+REQ-I-003  Article page
+A sample article, for example /insights/ai-governance-lifecycle, shall show:
+- Unique page title ending with "| Jitender Sharma"
+- H1 matching the article title
+- Publication date and reading time
+- Author: Jitender Sharma
+- Body content, headings, tables, and internal links
+- Footer chrome
+
+REQ-I-004  Article reading time
+Reading time on the article page shall be present. Minor differences versus
+homepage cards may be recorded, but the value shall be a positive minute count.
+
+REQ-I-005  Tags index
+/insights/tags shall list tags with post counts. Sample tags include Agents,
+AI & Intelligence, Architecture, LLM, RAG, Quantum Cryptography, Under the Hood.
+
+REQ-I-006  Tag listing
+/insights/tags/quantum-cryptography shall list only posts for that tag, newest
+first, and paginate when needed.
+
+REQ-I-007  Archive
+/insights/archive shall list published insights grouped by year/month with
+working article links.
+
+REQ-I-008  Author page
+/insights/authors/jitender-sharma shall identify the author and list posts.
+Author pagination pages shall work while they exist.
+
+REQ-I-009  RSS
+/insights/rss.xml shall return HTTP 200 and application/xml (or RSS XML).
+The feed title shall identify the site/blog. The feed shall contain recent
+items with title and link. HTML pages shall advertise this feed.
+
+REQ-I-010  Internal article links
+Links from an insight to related insights, frameworks, or playbooks shall
+resolve.
+
+================================================================================
+9. G.A.I.N, BLUEPRINTS, PLAYBOOKS, ARCHITECTURE
+================================================================================
+
+REQ-F-001  G.A.I.N overview
+/frameworks shall return HTTP 200, title containing "G.A.I.N", and explain
+Governed AI-Native Systems. The page shall cover why G.A.I.N, AIOM, Governance,
+and the four core principles.
+
+REQ-F-002  G.A.I.N child pages
+Each G.A.I.N child page listed in section 4 shall return HTTP 200, show a
+unique H1, and keep the docs sidebar or equivalent in-section navigation.
+
+REQ-F-003  On-this-page navigation
+Long handbook pages shall provide in-page heading links. Clicking a heading
+link shall scroll to that section.
+
+REQ-F-004  Blueprints overview
+/blueprints shall return HTTP 200 and list the capability blueprints:
+Evaluation, Agents, LLM, Governance, Observability, RAG, MCP.
+
+REQ-F-005  Playbooks overview
+/playbooks shall return HTTP 200 and list playbook groups:
+Evaluation, Agents, LLM, Governance, RAG, MCP, Observability.
+
+REQ-F-006  Enterprise Architecture
+/enterprise-architecture shall return HTTP 200 and present the EA overview,
+five domains, lifecycle, artefacts, and links into child EA pages.
+
+REQ-F-007  Architecture gallery
+/architecture shall return HTTP 200 and list published architecture notes,
+including the enterprise agentic RAG, customer communication platform,
+hybrid RAG on Bedrock, and large PDF delivery notes.
+
+REQ-F-008  Domain pages
+Each domain page shall return HTTP 200, show the domain H1, describe the
+practice, and link onward to related handbook content.
+
+REQ-F-009  Cross-links
+Handbook pages shall keep working links among Framework, Blueprints, Playbooks,
+and Insights where those links are published.
+
+REQ-F-010  Docs chrome
+Handbook pages shall keep header, search, theme toggle, and footer. Sidebar
+links shall open the correct child page and mark the current page.
+
+================================================================================
+10. ABOUT REQUIREMENTS
+================================================================================
+
+REQ-A-001  About landing
+/about shall return HTTP 200, title "About | Jitender Sharma", and H1 "About".
+
+REQ-A-002  Tabs
+About shall expose tabs: About, Work, Background, Credentials.
+Selecting a tab shall show that section without a full site error.
+
+REQ-A-003  Deep link
+/about/background shall land on the Background tab
+(observed URL: /about?tab=background).
+/about/credentials shall land on Credentials.
+
+REQ-A-004  About content
+The About tab shall describe the author's architecture and engineering
+leadership, how he leads, and why the site exists.
+
+REQ-A-005  Work content
+The Work tab shall describe current and prior industry experience, including
+NAB, and industries such as banking, aviation, energy, and retail.
+
+REQ-A-006  Background content
+The Background tab shall show career highlights and a timeline covering the
+published career arc from 2008 onward, including NAB, AusNet, Emirates/HCL/TASC,
+Sapient, and Tesco.
+
+REQ-A-007  Credentials content
+The Credentials tab shall show certification counts and grouped credentials
+from issuers such as NVIDIA, AWS, Databricks, Google, Microsoft, The Open Group,
+HashiCorp, and The Linux Foundation. Current and historical items shall be
+distinguishable. A LinkedIn verification note shall be present.
+
+REQ-A-008  Filters
+If credential or timeline filters are shown, each filter shall update the
+visible list and keep a selected state.
+
+================================================================================
+11. ADVISORY REQUIREMENTS
+================================================================================
+
+REQ-D-001  Advisory landing
+/advisory shall return HTTP 200, title "Advisory | Jitender Sharma", and H1
+"Advisory".
+
+REQ-D-002  Tabs
+Advisory shall expose tabs: Services, Approach, Case Studies, Engagement, Contact.
+
+REQ-D-003  Contact deep link
+/advisory/contact shall open the Contact tab
+(observed URL: /advisory?tab=contact).
+
+REQ-D-004  Services
+Services shall describe advisory offers such as cloud and platform
+modernization, architecture governance, governed AI, and system design.
+
+REQ-D-005  Case studies
+Case Studies shall list representative outcomes, including enterprise cloud
+modernization, multi-cloud governance, mortgage factory, notification platform,
+and Emirates.com replatform.
+
+REQ-D-006  Engagement models
+Engagement shall list models such as architecture reviews, strategy workshops,
+fractional leadership, design authority, and capability uplift.
+
+REQ-D-007  Contact details
+Contact shall show:
+- Melbourne, Australia location statement
+- Email: jitender.sharma@outlook.com as a mailto link
+- LinkedIn connect action
+No public contact form is required.
+
+REQ-D-008  Email link
+The email link shall use mailto:jitender.sharma@outlook.com.
+
+================================================================================
+12. SITEMAP, ROBOTS, AND SEO REQUIREMENTS
+================================================================================
+
+REQ-E-001  HTML sitemap
+/sitemap shall return HTTP 200 and explain site sections: G.A.I.N, Blueprints,
+Playbooks, Enterprise Architecture, Insights, About, Advisory, Drafts.
+
+REQ-E-002  XML sitemap
+/sitemap.xml shall return HTTP 200 and application/xml.
+It shall list canonical https://jitendersharma.dev URLs.
+Every listed URL shall return HTTP 200.
+
+REQ-E-003  robots.txt
+/robots.txt shall return HTTP 200 as text/plain.
+
+REQ-E-004  Unique titles
+Each major page shall have a unique document title. Inner pages shall generally
+use the pattern "<Page> | Jitender Sharma".
+
+REQ-E-005  Canonical tags
+Each indexable page shall declare a canonical URL on https://jitendersharma.dev.
+
+REQ-E-006  Social metadata
+Pages shall include Open Graph and Twitter card tags, including og:image.
+
+REQ-E-007  Index page alias
+/index is listed in the sitemap and currently returns HTTP 200. Tests shall
+confirm it does not create a conflicting canonical homepage. Preferred canonical
+homepage remains https://jitendersharma.dev/.
+
+================================================================================
+13. 404 REQUIREMENTS
+================================================================================
+
+REQ-N-001  Status
+Unknown URLs shall return HTTP 404.
+
+REQ-N-002  Page content
+The 404 page shall keep site header and footer, show a clear not-found message,
+and provide recovery actions:
+- Take me home -> /
+- Read Insights instead -> /insights
+
+REQ-N-003  Title
+The 404 document title shall identify the page as not found.
+
+================================================================================
+14. ACCESSIBILITY REQUIREMENTS
+================================================================================
+
+REQ-X-001  Skip link
+"Skip to main content" shall be present and move focus to main content.
+
+REQ-X-002  Landmarks
+Pages shall expose navigation named Main, a main content region, and a footer.
+
+REQ-X-003  Headings
+Each page shall have one H1. Heading levels shall not skip in a way that
+breaks the outline of the main article.
+
+REQ-X-004  Images
+Informative images shall have alt text. Decorative images shall not create
+noisy announcements.
+
+REQ-X-005  Names
+Icon-only controls shall have accessible names, including navigation toggle,
+theme toggle, and search.
+
+REQ-X-006  Keyboard
+All primary navigation, tabs, search, theme toggle, and CTAs shall be operable
+by keyboard. Focus shall be visible.
+
+REQ-X-007  Tabs
+About, Advisory, homepage insight filters, and similar tab sets shall expose
+tab roles and a selected state.
+
+REQ-X-008  Contrast and zoom
+Text shall remain readable in light and dark mode. The layout shall remain
+usable at 200% browser zoom.
+
+REQ-X-009  Target
+Aim for WCAG 2.2 AA on core journeys: home, insights article, about, advisory
+contact, search, and 404.
+
+================================================================================
+15. RESPONSIVE AND COMPATIBILITY REQUIREMENTS
+================================================================================
+
+REQ-R-001  Desktop
+At 1440x900, header links, search, and theme toggle shall be usable without
+horizontal page scrolling.
+
+REQ-R-002  Mobile
+At 390x844, content shall reflow to a single column. The hamburger menu shall
+replace the full header link row. CTAs and cards shall remain tappable.
+
+REQ-R-003  Tablet
+At 768x1024, navigation and cards shall remain usable with no clipped primary
+actions.
+
+REQ-R-004  Browsers
+Core journeys shall pass on latest Chrome, Safari, Firefox, and Edge.
+
+REQ-R-005  No overflow
+Long titles, tables, and code blocks on insight and handbook pages shall not
+force unusable horizontal scrolling of the whole page. Wide tables may scroll
+inside their own container.
+
+================================================================================
+16. PERFORMANCE AND QUALITY REQUIREMENTS
+================================================================================
+
+REQ-P-001  Page load
+Homepage and a representative article shall become usable on a normal
+broadband connection without a blank screen or perpetual loading state.
+
+REQ-P-002  Console
+Core pages shall load without uncaught JavaScript errors that break navigation,
+search, tabs, or theme switching.
+
+REQ-P-003  Assets
+Logo, profile image, favicon, social image, and 404 image shall load.
+
+REQ-P-004  Cache
+Static assets may be cached. HTML may use short cache headers. After a content
+publish, a normal reload shall show current published content.
+
+================================================================================
+17. SECURITY AND PRIVACY REQUIREMENTS
+================================================================================
+
+REQ-C-001  HTTPS content
+Pages shall not load mixed active content.
+
+REQ-C-002  External links
+External links shall not use target=_blank without noopener.
+
+REQ-C-003  No secrets
+Public pages, HTML, and JS shall not expose credentials, private keys, or
+unpublished personal data beyond the published contact email.
+
+REQ-C-004  Contact surface
+The site shall not collect advisory enquiries through an unsecured public form.
+Published contact is email and LinkedIn.
+
+REQ-C-005  Headers
+Record security headers on HTML responses, including HSTS, CSP, X-Frame-Options
+or frame-ancestors, X-Content-Type-Options, and Referrer-Policy.
+Observed on 23 December 2026: those headers were not present on the homepage
+response. Treat missing headers as findings against a hardening bar, unless
+the hosting platform documents an accepted exception.
+
+================================================================================
+18. NEGATIVE AND EDGE CASES
+================================================================================
+
+REQ-Z-001  Invalid insight slug -> 404 page
+REQ-Z-002  Invalid tag slug -> 404 page
+REQ-Z-003  Insights page number beyond last page -> 404 or empty-safe handling
+REQ-Z-004  Direct load of /advisory?tab=contact selects Contact
+REQ-Z-005  Direct load of /about?tab=credentials selects Credentials
+REQ-Z-006  Browser back/forward restores previous page and tab where applicable
+REQ-Z-007  Refresh on a handbook child page keeps the same article
+REQ-Z-008  Search with special characters does not crash the page
+REQ-Z-009  Theme toggle during navigation does not reset unexpectedly
+REQ-Z-010  Opening LinkedIn/GitHub/X does not replace the original tab
+
+================================================================================
+19. SUGGESTED TEST DATA
+================================================================================
+
+Known-good URLs:
+- https://jitendersharma.dev/
+- https://jitendersharma.dev/frameworks
+- https://jitendersharma.dev/insights
+- https://jitendersharma.dev/insights/ai-governance-lifecycle
+- https://jitendersharma.dev/about
+- https://jitendersharma.dev/advisory
+- https://jitendersharma.dev/search
+
+Search terms:
+- Positive: RAG, G.A.I.N, Bedrock, post-quantum, TOGAF
+- Negative: zzzxxyyqq
+
+404 path:
+- /this-page-should-not-exist-404
+
+Contact:
+- mailto:jitender.sharma@outlook.com
+
+================================================================================
+20. CORE USER JOURNEYS
+================================================================================
+
+J1  Discover and read
+Open home -> read hero -> open Latest Insights card -> read article -> return
+via Insights or logo.
+
+J2  Explore the handbook
+Open home -> G.A.I.N -> AIOM -> Blueprints -> Playbooks -> Enterprise
+Architecture.
+
+J3  Evaluate the author
+Open About -> Work -> Background -> Credentials.
+
+J4  Seek advisory
+Open Advisory -> Case Studies -> Engagement -> Contact -> confirm email and
+LinkedIn.
+
+J5  Find content
+Use header search for "RAG" -> open a result -> confirm the destination page.
+
+J6  Recover from a bad link
+Open an unknown URL -> see 404 -> Take me home.
+
+J7  Mobile visit
+On a phone viewport, open the menu, visit Insights, open an article, toggle
+theme, and return home.
+
+================================================================================
+21. ACCEPTANCE CRITERIA
+================================================================================
+
+The website is accepted for this test cycle when:
+
+1. All P1 requirements pass: availability, canonical www redirect, primary
+   navigation, home CTAs, insights listing and article, about, advisory contact,
+   search, 404, sitemap URL health, and mobile menu.
+2. No primary journey is blocked.
+3. No sitemap URL returns 404 or 5xx.
+4. No critical accessibility blocker exists on core journeys: missing H1,
+   unnamed icon buttons, keyboard trap, or unusable mobile navigation.
+5. Content consistency issues, missing HTTPS redirect, trailing-slash 404s,
+   and missing security headers are logged with evidence even if they are
+   treated as non-blocking for an initial baseline.
+
+Priority guide:
+- P1: availability, navigation, core pages, contact, search, 404, sitemap
+- P2: filters, pagination, metadata, RSS, theme persistence, responsive layout
+- P3: visual polish, secondary handbook pages, header hardening
+
+================================================================================
+22. BASELINE OBSERVATIONS FROM 23 DECEMBER 2026
+================================================================================
+
+These are starting facts for testers. Re-check them; do not treat them as
+permanent product rules.
+
+1. Site is live on Cloudflare in front of GitHub Pages.
+2. www redirects to apex with HTTP 301.
+3. HTTP apex currently returns 200 and does not redirect to HTTPS.
+4. sitemap.xml lists 366 URLs.
+5. RSS is published at /insights/rss.xml and currently contains 20 items.
+6. Insights listing currently starts with post-quantum articles from 20 Dec 2026.
+7. Homepage Latest Insights currently starts with 1 Dec 2026 articles.
+8. /insights/ currently returns 404 while /insights returns 200.
+9. /advisory/contact rewrites in the browser to /advisory?tab=contact.
+10. /about/background rewrites in the browser to /about?tab=background.
+11. Favicon is served from /img/favicon.ico.
+12. Author archive currently reports 103 posts.
+
+================================================================================
+23. DELIVERABLES FOR THE TEST EFFORT
+================================================================================
+
+1. This requirement file as the source of expected behaviour.
+2. A test case list mapped to requirement IDs.
+3. Evidence: screenshots, HTTP status logs, and defect records.
+4. A short summary of P1 pass/fail and open findings.
+
+End of requirement specification.
